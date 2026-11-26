@@ -33,11 +33,18 @@ def main() -> None:
     # Read back and validate: UTF-8, 1-200 chars, single line, not blank.
     with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
         text = f.read()
+    assert text.endswith("\n") and not text.endswith("\n\n"), (
+        "file must end with exactly one newline"
+    )
+    assert "\r" not in text, "file must use LF line endings only"
     lines = text.splitlines()
     assert len(lines) == 1, f"expected exactly one line, got {len(lines)}"
     line = lines[0]
     assert 1 <= len(line) <= 200, f"line is {len(line)} chars, must be 1-200"
     assert line.strip(), "line must not be only whitespace"
+    assert line == line.strip(), "line must not have leading/trailing space"
+    assert line.startswith("ERROR "), "line must open with an error code"
+    assert all(ord(ch) >= 0x20 for ch in line), "line must hold no control chars"
     assert line == ENTRY_LINE, "written line differs from ENTRY_LINE"
     print(f"wrote {OUTPUT_PATH}: {len(line)} chars")
 
