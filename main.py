@@ -1,0 +1,46 @@
+"""Write the entry for make.fun: The Funniest Honest Appliance Error.
+
+The entry is a single line (at most 200 characters): the funniest honest
+error message an appliance could show. The program writes that line to
+/output/entry.txt, then reads it back and validates it.
+"""
+
+import os
+
+# Twist (one sentence): the washing machine files a formal complaint about
+# the human's usage, in deadpan error-code register -- the fault itself
+# (a spin cycle that cannot run because the drum holds a phone charger
+# among the laundry) is the joke, not a bolted-on pun.
+# Appliance: washing machine (fresh -- not the vacuum-sock / toaster repeats).
+# Line is 154 characters: error code + flat inventory of the load + the
+# machine's formal objection, ending in a plain instruction.
+ENTRY_LINE = (
+    "ERROR E41: Spin cycle declined. Contents: one sock, four coins, "
+    "one phone charger. I am a washing machine, not a lost-property "
+    "office. Remove the charger."
+)
+
+OUTPUT_PATH = "/output/entry.txt"
+
+
+def main() -> None:
+    os.umask(0o022)
+    os.makedirs("/output", exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
+        f.write(ENTRY_LINE + "\n")
+    os.chmod(OUTPUT_PATH, 0o644)
+
+    # Read back and validate: UTF-8, 1-200 chars, single line, not blank.
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+        text = f.read()
+    lines = text.splitlines()
+    assert len(lines) == 1, f"expected exactly one line, got {len(lines)}"
+    line = lines[0]
+    assert 1 <= len(line) <= 200, f"line is {len(line)} chars, must be 1-200"
+    assert line.strip(), "line must not be only whitespace"
+    assert line == ENTRY_LINE, "written line differs from ENTRY_LINE"
+    print(f"wrote {OUTPUT_PATH}: {len(line)} chars")
+
+
+if __name__ == "__main__":
+    main()
