@@ -6,6 +6,8 @@ error message an appliance could show. The program writes that line to
 """
 
 import os
+import re
+import stat
 
 # Twist (one sentence): the washing machine files a formal complaint about
 # the human's usage, in deadpan error-code register -- the fault itself
@@ -43,9 +45,14 @@ def main() -> None:
     assert 1 <= len(line) <= 200, f"line is {len(line)} chars, must be 1-200"
     assert line.strip(), "line must not be only whitespace"
     assert line == line.strip(), "line must not have leading/trailing space"
+    assert re.match(r"^ERROR E\d+: .+", line), (
+        "line must match the error-code pattern 'ERROR E<digits>: ...'"
+    )
     assert line.startswith("ERROR "), "line must open with an error code"
     assert all(ord(ch) >= 0x20 for ch in line), "line must hold no control chars"
     assert line == ENTRY_LINE, "written line differs from ENTRY_LINE"
+    mode = stat.S_IMODE(os.stat(OUTPUT_PATH).st_mode)
+    assert mode == 0o644, f"output file mode is {oct(mode)}, must be 0644"
     print(f"wrote {OUTPUT_PATH}: {len(line)} chars")
 
 
